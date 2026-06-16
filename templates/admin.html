@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>用户管理 - TikTok Spark</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{brand:'#273982'}}}}</script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased leading-relaxed pb-28">
+
+<header class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-200">
+  <div class="max-w-2xl mx-auto px-5 h-12 flex items-center">
+    <h1 class="text-xl font-bold text-gray-900 tracking-tight">TikTok Spark</h1>
+  </div>
+</header>
+
+<main class="max-w-2xl mx-auto px-4 pt-5 space-y-4">
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-4">添加用户</h2>
+    <div class="flex flex-wrap gap-2">
+      <input id="newUser" placeholder="用户名" required class="flex-1 min-w-[100px] px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+      <input id="newPass" type="password" placeholder="密码" required class="flex-1 min-w-[100px] px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+      <button onclick="addUser()" class="bg-brand text-white text-sm font-medium px-5 py-3 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">添加</button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-4">用户列表</h2>
+    <table class="w-full text-sm" id="userTable">
+      <thead><tr class="text-gray-400 text-xs uppercase tracking-wide"><th class="text-left font-medium pb-2">用户名</th><th class="text-left font-medium pb-2">操作</th></tr></thead>
+      <tbody><tr><td colspan="2" class="text-gray-300 text-center py-10">加载中...</td></tr></tbody>
+    </table>
+  </div>
+
+</main>
+
+<nav class="fixed bottom-5 left-1/2 -translate-x-1/2 flex gap-1 p-1 bg-white/75 backdrop-blur-2xl rounded-3xl shadow-lg shadow-black/5 border border-gray-100 z-50">
+  <a href="/" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium whitespace-nowrap text-gray-400 hover:text-gray-700 transition-all duration-200">首页</a>
+  <a href="/login" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium whitespace-nowrap text-gray-400 hover:text-gray-700 transition-all duration-200">登录</a>
+  <a href="/friends" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium whitespace-nowrap text-gray-400 hover:text-gray-700 transition-all duration-200">好友</a>
+  <a href="/settings" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium whitespace-nowrap text-gray-400 hover:text-gray-700 transition-all duration-200">设置</a>
+</nav>
+
+<script>
+function esc(s){return(s||'').replace(/</g,'&lt;')}
+async function loadUsers(){const r=await fetch('/api/admin/users');const users=(await r.json()).data;document.querySelector('#userTable tbody').innerHTML=users.map(u=>`<tr class="border-b border-gray-50"><td class="py-2.5">${esc(u.username)}${u.username==='admin'?' (管理员)':''}</td><td class="py-2.5">${u.username!=='admin'?`<button onclick="resetPass('${esc(u.username)}')" class="text-xs bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg mr-1 hover:bg-gray-200 transition-all duration-200">改密</button><button onclick="delUser('${esc(u.username)}')" class="text-xs bg-gray-100 text-gray-600 px-3 py-1.5 rounded-lg hover:bg-gray-200 transition-all duration-200">删除</button>`:''}</td></tr>`).join('')}
+async function addUser(){const u=document.getElementById('newUser').value.trim(),p=document.getElementById('newPass').value.trim();if(!u||!p)return;const r=await fetch('/api/admin/users',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({username:u,password:p})});const d=await r.json();alert(d.success?'已添加':'失败: '+d.error);if(d.success)location.reload()}
+async function resetPass(u){const p=prompt(`输入 ${u} 的新密码:`);if(!p)return;const r=await fetch(`/api/admin/users/${u}/password`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:p})});alert((await r.json()).success?'密码已更新':'修改失败')}
+async function delUser(u){if(!confirm(`确定删除 "${u}"？`))return;const r=await fetch(`/api/admin/users/${u}`,{method:'DELETE'});const d=await r.json();alert(d.success?'已删除':'失败: '+d.error);if(d.success)loadUsers()}
+loadUsers()
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>设置 - TikTok Spark</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{brand:'#273982'}}}}</script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased leading-relaxed pb-28">
+
+<header class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-200">
+  <div class="max-w-2xl mx-auto px-5 h-12 flex items-center">
+    <h1 class="text-xl font-bold text-gray-900 tracking-tight">TikTok Spark</h1>
+  </div>
+</header>
+
+<main class="max-w-2xl mx-auto px-4 pt-5 space-y-4">
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-4">抖音账号</h2>
+    <div class="flex items-center gap-3">
+      <input id="douyinNameInput" placeholder="抖音昵称" onchange="saveDouyinName()" class="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+      <button onclick="fetchDouyinName()" class="shrink-0 bg-gray-100 text-gray-600 text-sm font-medium px-4 py-3 rounded-xl hover:bg-gray-200 transition-all duration-200 active:scale-95">自动获取</button>
+    </div>
+    <p id="fetchHint" class="text-xs text-gray-400 mt-2"></p>
+  </div>
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-4">发送设置</h2>
+    <div class="flex items-center justify-between gap-4">
+      <div><p class="text-sm">每日自动发送时间</p><p class="text-xs text-gray-400 mt-0.5">到点自动给所有好友发送消息</p></div>
+      <div class="flex items-center gap-2">
+        <input type="time" id="sendTime" value="09:00" onchange="saveSettings()" class="px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+        <span id="saveHint" class="text-xs text-brand"></span>
+      </div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-4">邮件通知</h2>
+    <div class="space-y-4">
+      <label class="flex items-center gap-2 text-sm"><input type="checkbox" id="notifyEnabled" onchange="saveNotify()" class="rounded accent-brand"> 启用通知</label>
+      <input type="email" id="notifyEmail" placeholder="接收通知的邮箱" onchange="saveNotify()" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+      <div>
+        <div class="flex gap-2">
+          <input type="text" id="smtpHost" placeholder="SMTP 服务器" onchange="saveNotify()" class="flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+          <input type="text" id="smtpPort" placeholder="端口" onchange="saveNotify()" class="w-20 px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+        </div>
+        <input type="text" id="smtpUser" placeholder="发送通知的邮箱" oninput="var v=this.value;var m=v.match(/@(.+)/);if(m){var hosts={'qq.com':'smtp.qq.com','163.com':'smtp.163.com','126.com':'smtp.126.com','gmail.com':'smtp.gmail.com','outlook.com':'smtp-mail.outlook.com','hotmail.com':'smtp-mail.outlook.com','foxmail.com':'smtp.qq.com'};var h=hosts[m[1]];if(h)document.getElementById('smtpHost').value=h}" onchange="saveNotify()" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm mb-3 mt-3 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+        <input type="password" id="smtpPass" placeholder="授权码" onchange="saveNotify()" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+      </div>
+      <button onclick="testNotify()" class="bg-brand text-white text-sm font-medium px-5 py-3 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">发送测试通知</button>
+      <span id="testNotifyResult" class="text-xs ml-2"></span>
+      <div id="notifyLogPanel" class="text-xs text-gray-400 max-h-48 overflow-auto space-y-1"></div>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-3">退出登录</h2>
+    <p class="text-xs text-gray-400 mb-4">退出后将清除所有数据，下次需要重新扫码</p>
+    <button onclick="doLogout()" class="bg-brand text-white text-sm font-medium px-5 py-3 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">退出登录</button>
+  </div>
+
+</main>
+
+<nav class="fixed bottom-5 left-1/2 -translate-x-1/2 flex gap-1 p-1 bg-white/75 backdrop-blur-2xl rounded-3xl shadow-lg shadow-black/5 border border-gray-100 z-50">
+  <a href="/" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium whitespace-nowrap text-gray-400 hover:text-gray-700 transition-all duration-200">首页</a>
+  <a href="/login" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium whitespace-nowrap text-gray-400 hover:text-gray-700 transition-all duration-200">登录</a>
+  <a href="/friends" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium whitespace-nowrap text-gray-400 hover:text-gray-700 transition-all duration-200">好友</a>
+  <a href="/settings" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium whitespace-nowrap bg-brand text-white transition-all duration-200">设置</a>
+</nav>
+
+<script>
+function esc(s){return(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+async function saveSettings(){const t=document.getElementById('sendTime').value;await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({send_time:t})});document.getElementById('saveHint').textContent='已保存';setTimeout(()=>document.getElementById('saveHint').textContent='',2000)}
+async function saveDouyinName(){const n=document.getElementById('douyinNameInput').value.trim();await fetch('/api/user/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({douyin_name:n})})}
+async function loadDouyinName(){try{const r=await fetch('/api/user/settings');document.getElementById('douyinNameInput').value=(await r.json()).data.douyin_name||''}catch(e){}}
+async function fetchDouyinName(){const h=document.getElementById('fetchHint');h.textContent='获取中...';h.className='text-xs text-gray-400 mt-2';try{const r=await fetch('/api/user/fetch-name',{method:'POST'});const d=await r.json();if(d.success&&d.data.name){document.getElementById('douyinNameInput').value=d.data.name;saveDouyinName();h.textContent='已获取: '+d.data.name;h.className='text-xs text-brand mt-2'}else{h.textContent='获取失败';h.className='text-xs text-red-400 mt-2'}}catch(e){h.textContent='请求失败';h.className='text-xs text-red-400 mt-2'}}
+async function loadNotifySettings(){try{const r=await fetch('/api/user/settings');const d=(await r.json()).data;document.getElementById('notifyEnabled').checked=d.notify_enabled||false;document.getElementById('notifyEmail').value=d.notify_email||'';document.getElementById('smtpUser').value=d.smtp_user||'';document.getElementById('smtpPass').value=d.smtp_pass||'';document.getElementById('smtpHost').value=d.smtp_host||'smtp.qq.com';document.getElementById('smtpPort').value=d.smtp_port||'587'}catch(e){}}
+async function saveNotify(){await fetch('/api/user/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({notify_enabled:document.getElementById('notifyEnabled').checked,notify_email:document.getElementById('notifyEmail').value.trim(),smtp_host:document.getElementById('smtpHost').value.trim()||'smtp.qq.com',smtp_port:document.getElementById('smtpPort').value.trim()||'587',smtp_user:document.getElementById('smtpUser').value.trim(),smtp_pass:document.getElementById('smtpPass').value.trim()})})}
+async function loadNotifyLogs(){try{const r=await fetch('/api/user/notify-logs');const logs=(await r.json()).data;const p=document.getElementById('notifyLogPanel');if(!logs.length){p.innerHTML='';return}p.innerHTML='<p class="font-medium text-gray-500 mb-1 mt-3 pt-3">通知记录</p>'+logs.map(l=>`<p>${l.time} ${l.subject} ${l.success?'成功':'失败'}${l.detail?' - '+esc(l.detail):''}</p>`).join('')}catch(e){}}
+function autoSMTP(){const v=document.getElementById('smtpUser').value;const m=v.match(/@(.+)/);if(!m)return;const hosts={'qq.com':'smtp.qq.com','163.com':'smtp.163.com','126.com':'smtp.126.com','gmail.com':'smtp.gmail.com','outlook.com':'smtp-mail.outlook.com','hotmail.com':'smtp-mail.outlook.com','live.com':'smtp-mail.outlook.com','foxmail.com':'smtp.qq.com','sina.com':'smtp.sina.com','sohu.com':'smtp.sohu.com','aliyun.com':'smtp.aliyun.com','yeah.net':'smtp.yeah.net'};const h=hosts[m[1]];if(h)document.getElementById('smtpHost').value=h}
+async function testNotify(){const h=document.getElementById('testNotifyResult');h.textContent='发送中...';try{const r=await fetch('/api/user/settings/test',{method:'POST'});const d=await r.json();h.textContent=d.success?'已发送':'失败: '+(d.error||'');h.className='text-xs ml-2 '+(d.success?'text-brand':'text-red-400');loadNotifyLogs()}catch(e){h.textContent='请求失败';h.className='text-xs ml-2 text-red-400'}}
+async function doLogout(){if(!confirm('确定退出？所有数据将被清除。'))return;await fetch('/api/logout',{method:'POST'});alert('已退出');location.href='/'}
+loadDouyinName();loadNotifySettings();loadNotifyLogs()
+</script>
+</body>
+</html>

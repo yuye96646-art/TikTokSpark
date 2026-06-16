@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>好友 - TikTok Spark</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{brand:'#273982'}}}}</script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased leading-relaxed pb-28">
+
+<header class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-200">
+  <div class="max-w-2xl mx-auto px-5 h-12 flex items-center">
+    <h1 class="text-xl font-bold text-gray-900 tracking-tight">TikTok Spark</h1>
+  </div>
+</header>
+
+<main class="max-w-2xl mx-auto px-4 pt-5 space-y-4">
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-4">添加好友</h2>
+    <div class="flex flex-col gap-2">
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input id="addId" placeholder="抖音号" required class="w-full sm:flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+        <input id="addNickname" placeholder="昵称" class="w-full sm:flex-1 px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+      </div>
+      <input id="addMessages" placeholder="消息内容" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+      <div class="flex gap-2">
+        <button onclick="verifyAndAdd()" class="flex-1 bg-brand text-white text-sm font-medium py-3 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">验证添加</button>
+        <button onclick="addFriendDirect()" class="flex-1 bg-gray-100 text-gray-700 text-sm font-medium py-3 rounded-xl transition-all duration-200 hover:bg-gray-200 active:scale-95">直接添加</button>
+      </div>
+    </div>
+    <div id="verifyResult" class="text-xs mt-3"></div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-4">好友列表</h2>
+    <table class="w-full text-sm" id="friendsTable">
+      <thead><tr class="text-gray-400 text-xs uppercase tracking-wide"><th class="text-left font-medium pb-2 w-1/5">抖音号</th><th class="text-left font-medium pb-2 w-1/5">昵称</th><th class="text-left font-medium pb-2 w-1/4">消息</th><th class="text-left font-medium pb-2 w-[30%]">操作</th></tr></thead>
+      <tbody><tr><td colspan="4" class="text-gray-300 text-center py-10">暂无好友</td></tr></tbody>
+    </table>
+  </div>
+
+</main>
+
+<div id="editModal" class="hidden fixed inset-0 bg-black/30 flex items-center justify-center z-50">
+  <div class="bg-white rounded-2xl p-6 w-[92%] max-w-sm border border-gray-200 shadow-lg">
+    <h3 class="text-base font-semibold text-gray-800 mb-4">编辑好友</h3>
+    <input type="hidden" id="editIndex">
+    <label class="text-xs text-gray-400 mt-3 block">抖音号</label>
+    <input id="editId" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm mb-2 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+    <label class="text-xs text-gray-400 mt-1 block">昵称</label>
+    <input id="editNickname" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm mb-2 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+    <label class="text-xs text-gray-400 mt-1 block">消息内容</label>
+    <input id="editMessages" class="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm mb-2 focus:outline-none focus:border-brand focus:ring-2 focus:ring-brand/10 transition-all duration-200">
+    <div id="editVerifyResult" class="text-xs my-2"></div>
+    <div class="flex gap-2 justify-end mt-4">
+      <button onclick="verifyAndSaveEdit()" class="bg-brand text-white text-sm font-medium px-4 py-2.5 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">验证保存</button>
+      <button onclick="saveEditDirect()" class="bg-gray-100 text-gray-700 text-sm font-medium px-4 py-2.5 rounded-xl transition-all duration-200 hover:bg-gray-200 active:scale-95">直接保存</button>
+      <button onclick="closeModal()" class="bg-gray-100 text-gray-700 text-sm font-medium px-4 py-2.5 rounded-xl transition-all duration-200 hover:bg-gray-200 active:scale-95">取消</button>
+    </div>
+  </div>
+</div>
+
+<nav class="fixed bottom-5 left-1/2 -translate-x-1/2 flex gap-1 p-1 bg-white/75 backdrop-blur-2xl rounded-3xl shadow-lg shadow-black/5 border border-gray-100 z-50">
+  <a href="/" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium text-gray-400 whitespace-nowrap hover:text-gray-700 transition-all duration-200">首页</a>
+  <a href="/login" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium text-gray-400 whitespace-nowrap hover:text-gray-700 transition-all duration-200">登录</a>
+  <a href="/friends" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium bg-brand text-white whitespace-nowrap transition-all duration-200">好友</a>
+  <a href="/settings" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium text-gray-400 whitespace-nowrap hover:text-gray-700 transition-all duration-200">设置</a>
+</nav>
+
+<script>
+let friendsData=[]
+function esc(s){return(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+async function loadFriends(){try{const r=await fetch('/api/friends');friendsData=(await r.json()).data||[];render()}catch(e){}}
+function render(){const t=document.querySelector('#friendsTable tbody');if(!friendsData.length){t.innerHTML='<tr><td colspan="4" class="text-gray-300 text-center py-10">暂无好友</td></tr>';return}t.innerHTML=friendsData.map((f,i)=>`<tr class="border-b border-gray-50"><td class="py-3 text-sm">${esc(f.id)}</td><td class="py-3 text-sm">${esc(f.nickname)}</td><td class="py-3 text-gray-400 text-xs truncate max-w-[100px]">${esc(f.messages.join(', '))}</td><td class="py-3"><div class="flex gap-1"><button onclick="editFriend(${i})" class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1.5 rounded-lg hover:bg-gray-200 transition-all">编辑</button><button onclick="deleteFriend(${i})" class="text-xs bg-gray-100 text-gray-600 px-2.5 py-1.5 rounded-lg hover:bg-gray-200 transition-all">删除</button></div></td></tr>`).join('')}
+function formData(){const id=document.getElementById('addId').value.trim(),nick=document.getElementById('addNickname').value.trim(),msgs=document.getElementById('addMessages').value.trim();if(!id||!nick)return null;return{id,nickname:nick,messages:msgs?msgs.split(',').map(s=>s.trim()).filter(Boolean):[]}}
+async function verifyAndAdd(){const d=formData();if(!d){alert('请填写抖音号和昵称');return}const rd=document.getElementById('verifyResult');rd.style.color='#8E8E93';rd.textContent='验证中...';try{const vr=await fetch('/api/friends/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:d.id,nickname:d.nickname})});const vd=await vr.json();if(vd.success){rd.style.color='#34C759';rd.textContent=vd.data.message;await doAdd(d)}else{rd.style.color='#FF3B30';rd.textContent=vd.data?.error||'验证失败'}}catch(e){rd.style.color='#FF3B30';rd.textContent='请求失败'}}
+async function addFriendDirect(){const d=formData();if(!d||!d.id){alert('请填写抖音号');return}await doAdd(d)}
+async function doAdd(d){try{const r=await fetch('/api/friends',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...d,message_type:'fixed'})});if((await r.json()).success){document.getElementById('addId').value='';document.getElementById('addNickname').value='';document.getElementById('addMessages').value='';document.getElementById('verifyResult').textContent='';loadFriends()}}catch(e){alert('添加失败')}}
+function editFriend(i){const f=friendsData[i];document.getElementById('editIndex').value=i;document.getElementById('editId').value=f.id;document.getElementById('editNickname').value=f.nickname||'';document.getElementById('editMessages').value=f.messages.join(', ');document.getElementById('editVerifyResult').textContent='';document.getElementById('editModal').classList.remove('hidden')}
+function closeModal(){document.getElementById('editModal').classList.add('hidden')}
+function editData(){return{index:parseInt(document.getElementById('editIndex').value),id:document.getElementById('editId').value.trim(),nickname:document.getElementById('editNickname').value.trim(),messages:document.getElementById('editMessages').value.split(',').map(s=>s.trim()).filter(Boolean)}}
+async function verifyAndSaveEdit(){const d=editData();if(!d.id||!d.nickname){alert('请填写完整');return}const rd=document.getElementById('editVerifyResult');rd.style.color='#8E8E93';rd.textContent='验证中...';try{const vr=await fetch('/api/friends/verify',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:d.id,nickname:d.nickname})});const vd=await vr.json();if(vd.success){rd.style.color='#34C759';rd.textContent=vd.data.message;await doSave(d)}else{rd.style.color='#FF3B30';rd.textContent=vd.data?.error||'验证失败'}}catch(e){rd.style.color='#FF3B30';rd.textContent='请求失败'}}
+async function saveEditDirect(){const d=editData();if(!d.id){alert('请填写抖音号');return}await doSave(d)}
+async function doSave(d){try{const r=await fetch(`/api/friends/${d.index}`,{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:d.id,nickname:d.nickname,message_type:'fixed',messages:d.messages})});if((await r.json()).success){closeModal();loadFriends()}}catch(e){alert('更新失败')}}
+async function deleteFriend(i){if(!confirm('删除 "'+(friendsData[i].nickname||friendsData[i].id)+'"？'))return;try{await fetch(`/api/friends/${i}`,{method:'DELETE'});loadFriends()}catch(e){}}
+loadFriends()
+</script>
+</body>
+</html>

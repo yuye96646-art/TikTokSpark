@@ -1,0 +1,12 @@
+auth.json
+friends.json
+douyin.log
+douyin.log.*
+data/
+*.pyc
+__pycache__/
+*.png
+.env
+.venv/
+.vscode/
+.idea/

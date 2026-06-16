@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 - TikTok Spark</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{brand:'#273982'}}}}</script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased leading-relaxed pb-28">
+
+<header class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-200">
+  <div class="max-w-2xl mx-auto px-5 h-12 flex items-center">
+    <h1 class="text-xl font-bold text-gray-900 tracking-tight">TikTok Spark</h1>
+  </div>
+</header>
+
+<main class="max-w-2xl mx-auto px-4 pt-5 space-y-4">
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm text-center">
+    <h2 class="text-base font-semibold text-gray-800 mb-3">扫码登录</h2>
+    <p class="text-xs text-gray-400 mb-5">仅限本地运行，云服务器请用上传方式</p>
+    <div id="stepStart"><button onclick="doStart()" class="bg-brand text-white text-sm font-medium px-6 py-3 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">打开浏览器登录窗口</button></div>
+    <div id="stepWaiting" class="hidden py-4">
+      <div class="mx-auto w-10 h-10 border-2 border-gray-200 border-t-brand rounded-full animate-spin mb-4"></div>
+      <p class="text-sm text-gray-500">浏览器窗口已打开，请在窗口中完成登录</p>
+    </div>
+    <div id="stepSuccess" class="hidden"><div class="bg-gray-50 border border-gray-200 text-gray-700 text-sm p-4 rounded-xl font-medium">登录成功！正在跳转...</div></div>
+    <div id="stepError" class="hidden">
+      <div id="errorMsg" class="bg-red-50 border border-red-100 text-red-400 text-sm p-4 rounded-xl mb-4"></div>
+      <button onclick="doStart()" class="bg-brand text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">重试</button>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-3">操作步骤</h2>
+    <ol class="text-sm text-gray-500 space-y-2 pl-5 leading-relaxed">
+      <li>点击按钮弹出抖音创作者中心浏览器窗口</li>
+      <li>用 <b class="text-gray-700">抖音 App 扫码</b> 并完成手机验证</li>
+      <li>看到后台页面后系统自动检测并保存凭证</li>
+      <li>登录成功后自动跳转回首页</li>
+    </ol>
+  </div>
+
+</main>
+
+<script>
+let pollTimer=null
+function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+async function doStart(){document.getElementById('stepStart').classList.add('hidden');document.getElementById('stepWaiting').classList.remove('hidden');document.getElementById('stepSuccess').classList.add('hidden');document.getElementById('stepError').classList.add('hidden');try{const r=await fetch('/api/qrcode/start',{method:'POST'});if((await r.json()).success){stopPoll();pollTimer=setInterval(poll,3000)}else showErr('启动失败')}catch(e){showErr('请求失败')}}
+async function poll(){try{const r=await fetch('/api/qrcode/status');const d=await r.json();if(!d.success)return;if(d.data.status==='success'){stopPoll();document.getElementById('stepWaiting').classList.add('hidden');document.getElementById('stepSuccess').classList.remove('hidden');setTimeout(()=>location.href='/',1500)}else if(d.data.status==='timeout')showErr('登录超时');else if(d.data.status==='error')showErr(d.data.message||'窗口已关闭')}catch(e){}}
+function showErr(m){stopPoll();document.getElementById('stepWaiting').classList.add('hidden');document.getElementById('stepError').classList.remove('hidden');document.getElementById('errorMsg').textContent=m}
+window.addEventListener('beforeunload',()=>{fetch('/api/qrcode/cancel',{method:'POST',keepalive:true})})
+</script>
+</body>
+</html>

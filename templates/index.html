@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TikTok Spark</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{brand:'#273982'}}}}</script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased leading-relaxed pb-28">
+
+<header class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-200">
+  <div class="max-w-2xl mx-auto px-5 h-12 flex items-center">
+    <h1 class="text-xl font-bold text-gray-900 tracking-tight">TikTok Spark</h1>
+  </div>
+</header>
+
+<main class="max-w-2xl mx-auto px-4 pt-5">
+
+  <div id="loginExpiredBanner" class="hidden bg-white border border-gray-200 rounded-2xl p-6 shadow-sm flex items-center gap-3 mb-4">
+    <span class="text-lg">&#9888;</span>
+    <div class="flex-1">
+      <p class="font-semibold text-sm text-gray-800">登录凭证已过期</p>
+      <p class="text-xs text-gray-500">请重新扫码登录后继续使用</p>
+    </div>
+    <a href="/login" class="shrink-0 bg-brand text-white text-sm font-medium px-4 py-2 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">重新登录</a>
+  </div>
+
+  <div class="space-y-4"><div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-4">运行状态</h2>
+    <div class="grid grid-cols-2 gap-4">
+      <div><p class="text-xs text-gray-400 uppercase tracking-wide">抖音账号</p><p id="douyinName" class="text-sm font-medium mt-1">--</p></div>
+      <div><p class="text-xs text-gray-400 uppercase tracking-wide">登录状态</p><span id="loginBadge" class="inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded">检测中</span></div>
+      <div><p class="text-xs text-gray-400 uppercase tracking-wide">下次发送</p><p id="nextSendTime" class="text-sm font-medium mt-1">--</p></div>
+      <div><p class="text-xs text-gray-400 uppercase tracking-wide">今日已发送</p><p id="todayCount" class="text-sm font-medium mt-1">0</p></div>
+    </div>
+    <div id="lastError" class="hidden mt-4 bg-gray-50 border border-gray-200 text-gray-600 text-xs p-3 rounded-xl"></div>
+  </div>
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <h2 class="text-base font-semibold text-gray-800 mb-4">今日发送记录</h2>
+    <div class="flex gap-2 mb-4">
+      <button id="sendNowBtn" onclick="sendNow()" class="bg-brand text-white text-sm font-medium px-5 py-2.5 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">立即发送</button>
+      <button id="stopBtn" onclick="stopSend()" class="hidden bg-gray-100 text-gray-700 text-sm font-medium px-5 py-2.5 rounded-xl transition-all duration-200 hover:bg-gray-200 active:scale-95">停止</button>
+    </div>
+    <div id="sendProgress" class="hidden text-xs text-gray-400 mb-2"></div>
+    <table class="w-full text-sm">
+      <thead><tr class="text-gray-400 text-xs uppercase tracking-wide"><th class="text-left font-medium pb-2">好友</th><th class="text-left font-medium pb-2">时间</th><th class="text-left font-medium pb-2">状态</th><th class="text-left font-medium pb-2">详情</th></tr></thead>
+      <tbody id="logTbody"><tr><td colspan="4" class="text-gray-300 text-center py-10">暂无记录</td></tr></tbody>
+    </table>
+  </div>
+</div>
+
+</main>
+
+<nav class="fixed bottom-5 left-1/2 -translate-x-1/2 flex gap-1 p-1 bg-white/75 backdrop-blur-2xl rounded-3xl shadow-lg shadow-black/5 border border-gray-100 z-50">
+  <a href="/" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium bg-brand text-white whitespace-nowrap transition-all duration-200">首页</a>
+  <a href="/login" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium text-gray-400 whitespace-nowrap hover:text-gray-700 transition-all duration-200">登录</a>
+  <a href="/friends" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium text-gray-400 whitespace-nowrap hover:text-gray-700 transition-all duration-200">好友</a>
+  <a href="/settings" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium text-gray-400 whitespace-nowrap hover:text-gray-700 transition-all duration-200">设置</a>
+</nav>
+
+<script>
+function esc(s){return(s||'').replace(/</g,'&lt;').replace(/>/g,'&gt;')}
+async function refresh(){
+  try{const r=await fetch('/api/status');const d=(await r.json()).data
+  document.getElementById('douyinName').textContent=d.douyin_name||'未设置'
+  const badge=document.getElementById('loginBadge')
+  if(d.login_expired){badge.textContent='已过期';badge.className='inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded bg-gray-100 text-gray-600'}
+  else if(d.logged_in){badge.textContent='已登录';badge.className='inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded bg-blue-50 text-brand'}
+  else{badge.textContent='未登录';badge.className='inline-block mt-1 text-xs font-medium px-2 py-0.5 rounded bg-red-50 text-red-400'}
+  document.getElementById('nextSendTime').innerHTML=d.next_send_time.includes(' ')?d.next_send_time.replace(' ','<br>'):d.next_send_time
+  document.getElementById('todayCount').textContent=d.today_sent.length
+  const err=document.getElementById('lastError')
+  if(d.last_error){err.textContent='[!] '+d.last_error;err.classList.remove('hidden')}else err.classList.add('hidden')
+  const banner=document.getElementById('loginExpiredBanner'),sbtn=document.getElementById('sendNowBtn')
+  if(d.login_expired){banner.classList.remove('hidden');sbtn.disabled=true;sbtn.classList.add('opacity-40')}else{banner.classList.add('hidden');sbtn.disabled=false;sbtn.classList.remove('opacity-40')}
+  const tbody=document.getElementById('logTbody')
+  if(!d.today_sent.length)tbody.innerHTML='<tr><td colspan="4" class="text-gray-300 text-center py-10">暂无记录</td></tr>'
+  else tbody.innerHTML=d.today_sent.map(s=>`<tr class="border-b border-gray-50"><td class="py-2.5">${esc(s.nickname||s.friend_id)}</td><td class="py-2.5 text-gray-400 text-xs">${esc(s.time)}</td><td class="py-2.5"><span class="text-xs font-medium px-2 py-0.5 rounded ${s.success?'bg-blue-50 text-brand':'bg-red-50 text-red-400'}">${s.success?'成功':'失败'}</span></td><td class="py-2.5 text-gray-400 text-xs">${esc(s.error||'')}</td></tr>`).join('')}catch(e){}
+}
+async function sendNow(){
+  const btn=document.getElementById('sendNowBtn'),stop=document.getElementById('stopBtn'),prog=document.getElementById('sendProgress')
+  btn.classList.add('hidden');stop.classList.remove('hidden');prog.classList.remove('hidden');prog.textContent='发送中...'
+  try{const r=await fetch('/api/send-now',{method:'POST'});const d=await r.json()
+  if(d.success){const f=d.data.filter(r=>!r.success).length;prog.textContent=`完成！发送 ${d.data.length} 条，失败 ${f} 条`}else prog.textContent='发送失败: '+(d.error||'')}catch(e){prog.textContent='请求失败: '+e.message}
+  btn.classList.remove('hidden');stop.classList.add('hidden');setTimeout(refresh,1000);setTimeout(()=>prog.classList.add('hidden'),10000)
+}
+async function stopSend(){document.getElementById('stopBtn').disabled=true;await fetch('/api/stop-send',{method:'POST'});document.getElementById('sendProgress').textContent='已停止'}
+refresh();setInterval(refresh,30000)
+</script>
+</body>
+</html>

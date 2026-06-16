@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>登录 - TikTok Spark</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>tailwind.config={theme:{extend:{colors:{brand:'#273982'}}}}</script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans antialiased leading-relaxed pb-28">
+
+<header class="sticky top-0 z-50 bg-white/80 backdrop-blur-xl border-b border-gray-200">
+  <div class="max-w-2xl mx-auto px-5 h-12 flex items-center">
+    <h1 class="text-xl font-bold text-gray-900 tracking-tight">TikTok Spark</h1>
+  </div>
+</header>
+
+<main class="max-w-2xl mx-auto px-4 pt-5 space-y-4">
+
+  <div class="bg-white rounded-2xl p-6 border border-gray-200 shadow-sm">
+    <div class="flex bg-gray-100 rounded-xl p-1 mb-6">
+      <button onclick="switchTab('upload')" id="tabUpload" class="flex-1 py-2.5 rounded-lg text-sm font-medium bg-white shadow-sm text-gray-800 transition-all duration-200">上传 auth</button>
+      <button onclick="switchTab('scan')" id="tabScan" class="flex-1 py-2.5 rounded-lg text-sm font-medium text-gray-400 transition-all duration-200">扫码登录</button>
+    </div>
+
+    <div id="panelUpload">
+      <ol class="text-sm text-gray-500 space-y-2 mb-5 pl-5 leading-relaxed">
+        <li>运行 <code class="bg-gray-100 px-1.5 py-0.5 rounded text-xs text-gray-600">python tools/save_auth.py</code></li>
+        <li>弹出浏览器用 <b class="text-gray-700">抖音 App 扫码</b> 登录</li>
+        <li>看到联系人后按回车生成 <code class="bg-gray-100 px-1.5 py-0.5 rounded text-xs text-gray-600">auth.json</code></li>
+      </ol>
+      <div id="uploadZone" onclick="document.getElementById('fileInput').click()" class="border-2 border-dashed border-gray-200 rounded-xl p-10 text-center cursor-pointer hover:border-brand hover:bg-blue-50/20 transition-all duration-200 mb-4">
+        <p class="text-sm text-gray-500">上传 auth</p>
+        <p class="text-xs text-gray-300 mt-1">或拖拽文件到此处</p>
+        <input type="file" id="fileInput" accept=".json" onchange="handleFile(event)" class="hidden">
+      </div>
+      <p id="fileName" class="text-xs text-gray-400 mb-4"></p>
+      <button id="uploadBtn" onclick="uploadFile()" disabled class="w-full bg-brand text-white text-sm font-medium py-2.5 rounded-xl opacity-35 transition-all duration-200">上传凭证</button>
+      <div id="uploadResult" class="hidden mt-4 text-sm p-4 rounded-xl"></div>
+    </div>
+
+    <div id="panelScan" class="hidden">
+      <div id="scanAlreadyLoggedIn" class="hidden text-center py-4">
+        <p class="text-sm text-gray-500 mb-3">当前已登录，无需重复扫码</p>
+        <a href="/settings" class="text-sm text-brand font-medium">去设置页退出登录</a>
+      </div>
+      <div id="scanNotLoggedIn">
+        <p class="text-xs text-gray-400 text-center mb-5">本地运行可用，云服务器请用上传方式</p>
+        <div id="stepStart"><button onclick="doScanStart()" class="w-full bg-brand text-white text-sm font-medium py-2.5 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">打开浏览器登录窗口</button></div>
+        <div id="stepWaiting" class="hidden text-center py-4">
+          <div class="mx-auto w-10 h-10 border-2 border-gray-200 border-t-brand rounded-full animate-spin mb-4"></div>
+          <p class="text-sm text-gray-500">浏览器窗口已打开，请在窗口中完成登录</p>
+          <p class="text-xs text-gray-300 mt-1">关闭窗口将自动提示</p>
+        </div>
+        <div id="stepSuccess" class="hidden"><div class="bg-gray-50 border border-gray-200 text-gray-700 text-sm p-4 rounded-xl text-center font-medium">登录成功！正在跳转...</div></div>
+        <div id="stepError" class="hidden">
+          <div id="scanErrorMsg" class="bg-red-50 border border-red-100 text-red-400 text-sm p-4 rounded-xl mb-4"></div>
+          <button onclick="doScanStart()" class="w-full bg-brand text-white text-sm font-medium py-2.5 rounded-xl transition-all duration-200 hover:shadow-md active:scale-95">重试</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<nav class="fixed bottom-5 left-1/2 -translate-x-1/2 flex gap-1 p-1 bg-white/75 backdrop-blur-2xl rounded-3xl shadow-lg shadow-black/5 border border-gray-100 z-50">
+  <a href="/" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium text-gray-400 whitespace-nowrap hover:text-gray-700 transition-all duration-200">首页</a>
+  <a href="/login" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium bg-brand text-white whitespace-nowrap transition-all duration-200">登录</a>
+  <a href="/friends" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium text-gray-400 whitespace-nowrap hover:text-gray-700 transition-all duration-200">好友</a>
+  <a href="/settings" class="flex items-center justify-center px-4 sm:px-5 py-2.5 rounded-2xl text-sm font-medium text-gray-400 whitespace-nowrap hover:text-gray-700 transition-all duration-200">设置</a>
+</nav>
+
+<script>
+function switchTab(t){
+  document.getElementById('tabUpload').className=(t==='upload')?'flex-1 py-2.5 rounded-lg text-sm font-medium bg-white shadow-sm text-gray-800 transition-all duration-200':'flex-1 py-2.5 rounded-lg text-sm font-medium text-gray-400 transition-all duration-200'
+  document.getElementById('tabScan').className=(t==='scan')?'flex-1 py-2.5 rounded-lg text-sm font-medium bg-white shadow-sm text-gray-800 transition-all duration-200':'flex-1 py-2.5 rounded-lg text-sm font-medium text-gray-400 transition-all duration-200'
+  document.getElementById('panelUpload').classList.toggle('hidden',t!=='upload')
+  document.getElementById('panelScan').classList.toggle('hidden',t!=='scan')
+  if(t==='scan')checkScanLogin()
+}
+async function checkScanLogin(){const r=await fetch('/api/check-login');const d=await r.json();document.getElementById('scanAlreadyLoggedIn').classList.toggle('hidden',!d.data.logged_in);document.getElementById('scanNotLoggedIn').classList.toggle('hidden',d.data.logged_in)}
+let selectedFile=null
+function handleFile(e){const f=e.target.files[0];if(f){selectedFile=f;document.getElementById('fileName').textContent='已选择: '+f.name;document.getElementById('uploadBtn').disabled=false;document.getElementById('uploadBtn').classList.remove('opacity-35')}}
+const zone=document.getElementById('uploadZone')
+zone.addEventListener('dragover',e=>{e.preventDefault();zone.classList.add('border-brand','bg-blue-50/20')})
+zone.addEventListener('dragleave',e=>zone.classList.remove('border-brand','bg-blue-50/20'))
+zone.addEventListener('drop',e=>{e.preventDefault();zone.classList.remove('border-brand','bg-blue-50/20');const f=e.dataTransfer.files[0];if(f){selectedFile=f;document.getElementById('fileName').textContent='已选择: '+f.name;document.getElementById('uploadBtn').disabled=false;document.getElementById('uploadBtn').classList.remove('opacity-35')}})
+async function uploadFile(){
+  if(!selectedFile)return;const btn=document.getElementById('uploadBtn'),r=document.getElementById('uploadResult')
+  btn.disabled=true;btn.textContent='上传中...';r.className='hidden'
+  try{const fd=new FormData();fd.append('file',selectedFile);const rr=await fetch('/api/upload-auth',{method:'POST',body:fd});const d=await rr.json()
+  if(d.success){r.className='mt-4 text-sm p-4 rounded-xl bg-gray-50 border border-gray-200 text-gray-700';r.textContent='上传成功！验证中...'
+    setTimeout(async()=>{const sr=await fetch('/api/status');if((await sr.json()).data.logged_in){r.textContent='登录成功！';setTimeout(()=>location.href='/',800)}else{r.className='mt-4 text-sm p-4 rounded-xl bg-red-50 border border-red-100 text-red-400';r.textContent='凭证可能已过期'}},2000)}
+  else{r.className='mt-4 text-sm p-4 rounded-xl bg-red-50 border border-red-100 text-red-400';r.textContent=d.error||'上传失败'}}catch(e){r.className='mt-4 text-sm p-4 rounded-xl bg-red-50 border border-red-100 text-red-400';r.textContent='网络错误: '+e.message}
+  btn.disabled=false;btn.textContent='上传凭证'
+}
+let pollTimer=null
+function stopPoll(){if(pollTimer){clearInterval(pollTimer);pollTimer=null}}
+async function doScanStart(){document.getElementById('stepStart').classList.add('hidden');document.getElementById('stepWaiting').classList.remove('hidden');document.getElementById('stepSuccess').classList.add('hidden');document.getElementById('stepError').classList.add('hidden');try{const r=await fetch('/api/qrcode/start',{method:'POST'});if((await r.json()).success){stopPoll();pollTimer=setInterval(pollScanStatus,3000)}else showScanError('启动失败')}catch(e){showScanError('请求失败')}}
+async function pollScanStatus(){try{const r=await fetch('/api/qrcode/status');const d=await r.json();if(!d.success)return;if(d.data.status==='success'){stopPoll();document.getElementById('stepWaiting').classList.add('hidden');document.getElementById('stepSuccess').classList.remove('hidden');setTimeout(()=>location.href='/',1500)}else if(d.data.status==='timeout')showScanError('登录超时');else if(d.data.status==='error')showScanError(d.data.message||'窗口已关闭')}catch(e){}}
+function showScanError(msg){stopPoll();document.getElementById('stepWaiting').classList.add('hidden');document.getElementById('stepError').classList.remove('hidden');document.getElementById('scanErrorMsg').textContent=msg}
+window.addEventListener('beforeunload',()=>{fetch('/api/qrcode/cancel',{method:'POST',keepalive:true})});
+</script>
+</body>
+</html>
